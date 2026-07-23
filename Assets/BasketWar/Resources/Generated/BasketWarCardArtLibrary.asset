@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43840d9bc981f4664bbaf0c538f5a75d, type: 3}
+  m_Name: BasketWarCardArtLibrary
+  m_EditorClassIdentifier: BasketWar.Presentation.Arena::BasketWar.Presentation.Arena.CardArtLibrary
+  entries:
+  - <ContentId>k__BackingField: development.captains-conditioning
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 3b04c737793b14ab991695f0447427b0, type: 3}
+  - <ContentId>k__BackingField: development.ironheart-contract
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 06ccc7800f8eb433fbc3c22d0b1106fd, type: 3}
+  - <ContentId>k__BackingField: fighter.backboard-colossus
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 9bbb1e17be42d46dda680b0c09c5c29d, type: 3}
+  - <ContentId>k__BackingField: fighter.backcourt-falconer
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 19ac7f59e931d4aba8f9ed0e64633548, type: 3}
+  - <ContentId>k__BackingField: fighter.baseline-shade
+    <Artwork>k__BackingField: {fileID: 21300000, guid: ba3848fddcd7b4bea930c8123e2bb964, type: 3}
+  - <ContentId>k__BackingField: fighter.chain-netter
+    <Artwork>k__BackingField: {fileID: 21300000, guid: f52c4eb5c51a94ae4add8ce87b66e29d, type: 3}
+  - <ContentId>k__BackingField: fighter.cinder-hound-pack
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 371474657d4244a408267f007d97f2b2, type: 3}
+  - <ContentId>k__BackingField: fighter.fastbreak-lancer
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 80d6bf472a4a74f43b9423f1c73b62bd, type: 3}
+  - <ContentId>k__BackingField: fighter.glassboard-alchemist
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 7852bbc520f01444cb2b033ae7635f4c, type: 3}
+  - <ContentId>k__BackingField: fighter.hardwood-vanguard
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 7dfebc556f85b40c4bed1a583a318aa2, type: 3}
+  - <ContentId>k__BackingField: fighter.lantern-monk
+    <Artwork>k__BackingField: {fileID: 21300000, guid: fca61c3d8d84341dea00655a48260b94, type: 3}
+  - <ContentId>k__BackingField: fighter.neon-sigil-caster
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 1ef7b2d256bcf4aac83c071a2e35ccff, type: 3}
+  - <ContentId>k__BackingField: fighter.overtime-revenant
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 9a38e1363d5094032bcaba944baec31f, type: 3}
+  - <ContentId>k__BackingField: fighter.paintshaper
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 81b71cbc4ec1f49d885d2cab4d238d28, type: 3}
+  - <ContentId>k__BackingField: fighter.pennant-longbow
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 4a61af83b627f4325aa4730b431c87ac, type: 3}
+  - <ContentId>k__BackingField: fighter.rimguard-sentinel
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 09e0d2f4264524e6ba544bdfe50bb4c5, type: 3}
+  - <ContentId>k__BackingField: fighter.rosewater-physic
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 4443f8a514d8e448ebc9972354170a62, type: 3}
+  - <ContentId>k__BackingField: fighter.rune-referee
+    <Artwork>k__BackingField: {fileID: 21300000, guid: b58a78cba373f440fb0f58cff3edb82b, type: 3}
+  - <ContentId>k__BackingField: fighter.shotclock-artificer
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 43bd4dc2f48de439db57cd2aea0b0925, type: 3}
+  - <ContentId>k__BackingField: fighter.victory-drummer
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 36a24bcefa5654a638e975c87367a4dd, type: 3}
+  - <ContentId>k__BackingField: recruit.arc-oracle
+    <Artwork>k__BackingField: {fileID: 21300000, guid: a0b5e2129367442b5a23bc79dfc012e1, type: 3}
+  - <ContentId>k__BackingField: recruit.elbow-virtuoso
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 6b16fe0f136f344a0b7326fb058baacf, type: 3}
+  - <ContentId>k__BackingField: recruit.street-spark
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 8de833529b37c4598be65a557d2ca10b, type: 3}
+  - <ContentId>k__BackingField: wildcard.backboard-bastion
+    <Artwork>k__BackingField: {fileID: 21300000, guid: c82836a692c8448e1a4634298d96c5b7, type: 3}
+  - <ContentId>k__BackingField: wildcard.bench-bell
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 7aa112e2bccec4fa48931487a1809ffd, type: 3}
+  - <ContentId>k__BackingField: wildcard.brass-tempo
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 6a495878939f84243be537b20d00b7df, type: 3}
+  - <ContentId>k__BackingField: wildcard.chalkline-gate
+    <Artwork>k__BackingField: {fileID: 21300000, guid: c7b670653913d4a70bd3911e97514838, type: 3}
+  - <ContentId>k__BackingField: wildcard.clean-sweep
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 37c7370a3104f4823aaf2723e90f2a8c, type: 3}
+  - <ContentId>k__BackingField: wildcard.coaches-challenge
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 5b08dffdb8d324103ad8340c85da75ad, type: 3}
+  - <ContentId>k__BackingField: wildcard.crooked-rim-hex
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 317a8eb53abad4c9eaeab48c0661d755, type: 3}
+  - <ContentId>k__BackingField: wildcard.double-purse-pennant
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 8f2ea86f2b4a5433491aa16c2f4fc5c0, type: 3}
+  - <ContentId>k__BackingField: wildcard.glass-floor-wager
+    <Artwork>k__BackingField: {fileID: 21300000, guid: f62d84fce5a764eac9ea1cfd8305bc10, type: 3}
+  - <ContentId>k__BackingField: wildcard.gold-rim-rhythm
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 9784b584637544907893cbb3948519f3, type: 3}
+  - <ContentId>k__BackingField: wildcard.halftime-hymn
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 615080f416eb24b5e8999253ee99bbf2, type: 3}
+  - <ContentId>k__BackingField: wildcard.ironwall-call-up
+    <Artwork>k__BackingField: {fileID: 21300000, guid: c5bd06f4347f2409f8c7db866bf9c9ef, type: 3}
+  - <ContentId>k__BackingField: wildcard.last-second-substitution
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 07b4e534892cb4d699907026a3a803c2, type: 3}
+  - <ContentId>k__BackingField: wildcard.lead-laced-sneakers
+    <Artwork>k__BackingField: {fileID: 21300000, guid: aaa0e2b55c68343d894bca0d4d92abe8, type: 3}
+  - <ContentId>k__BackingField: wildcard.league-legend
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 1690a8d0a31574b019ee2350de246862, type: 3}
+  - <ContentId>k__BackingField: wildcard.mascot-stampede
+    <Artwork>k__BackingField: {fileID: 21300000, guid: ea1469d2504de4bc6904058cc2f73936, type: 3}
+  - <ContentId>k__BackingField: wildcard.neon-blackout
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 2b228783cda5b4ded92c9464945dc3ea, type: 3}
+  - <ContentId>k__BackingField: wildcard.thunderclap-timeout
+    <Artwork>k__BackingField: {fileID: 21300000, guid: 1b50f14f348474ae9b8ea2616bd889f1, type: 3}

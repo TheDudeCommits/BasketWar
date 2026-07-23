@@ -1,0 +1,30 @@
+* text=auto eol=lf
+
+*.cs text diff=csharp
+*.shader text
+*.hlsl text
+*.compute text
+*.json text
+*.md text
+*.asmdef text
+*.asmref text
+*.inputactions text
+
+*.meta -whitespace
+*.unity merge=unityyamlmerge eol=lf -whitespace
+*.prefab merge=unityyamlmerge eol=lf -whitespace
+*.asset merge=unityyamlmerge eol=lf -whitespace
+*.mat merge=unityyamlmerge eol=lf -whitespace
+*.anim merge=unityyamlmerge eol=lf -whitespace
+*.controller merge=unityyamlmerge eol=lf -whitespace
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.tga binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.fbx binary
+*.blend binary

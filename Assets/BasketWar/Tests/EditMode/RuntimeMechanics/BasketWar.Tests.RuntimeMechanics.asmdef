@@ -1,0 +1,26 @@
+{
+  "name": "BasketWar.Tests.RuntimeMechanics",
+  "rootNamespace": "BasketWar.Tests.RuntimeMechanics",
+  "references": [
+    "BasketWar.Core",
+    "BasketWar.Gameplay",
+    "BasketWar.Runtime",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

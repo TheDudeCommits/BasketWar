@@ -1,0 +1,25 @@
+{
+  "name": "BasketWar.Tests.PlayMode",
+  "rootNamespace": "BasketWar.Tests.PlayMode",
+  "references": [
+    "BasketWar.Core",
+    "BasketWar.Gameplay",
+    "BasketWar.Runtime",
+    "BasketWar.Bootstrap",
+    "BasketWar.Presentation.Arena"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "BasketWar.Tests.EditMode",
+  "rootNamespace": "BasketWar.Tests.EditMode",
+  "references": [
+    "BasketWar.Core",
+    "BasketWar.Gameplay"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

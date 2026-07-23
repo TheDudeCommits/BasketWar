@@ -1,0 +1,16 @@
+{
+  "name": "BasketWar.Gameplay",
+  "rootNamespace": "BasketWar.Gameplay",
+  "references": [
+    "BasketWar.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

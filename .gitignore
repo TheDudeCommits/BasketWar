@@ -1,0 +1,52 @@
+# Unity generated directories
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+!Assets/BasketWar/Scripts/Build/
+!Assets/BasketWar/Scripts/Build/**
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+[Aa]rtifacts/
+
+# Unity generated files
+*.csproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+sysinfo.txt
+
+# IDE and operating system files
+.idea/
+.vscode/
+.vs/
+.DS_Store
+*.swp
+*.swo
+
+# Crash and profiler artifacts
+mono_crash.*
+crash_report.*
+
+# Local build/deployment credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+
+# Image generation intermediates
+tmp/imagegen/
+output/imagegen/

@@ -1,0 +1,20 @@
+{
+  "name": "BasketWar.Presentation.Arena.Editor",
+  "rootNamespace": "BasketWar.Presentation.Arena.Editor",
+  "references": [
+    "BasketWar.Core",
+    "BasketWar.Runtime",
+    "BasketWar.Presentation.Arena"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

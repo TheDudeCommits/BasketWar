@@ -1,0 +1,17 @@
+{
+  "name": "BasketWar.Bootstrap",
+  "rootNamespace": "BasketWar.Bootstrap",
+  "references": [
+    "BasketWar.Core",
+    "BasketWar.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
