@@ -8,6 +8,9 @@ namespace BasketWar.Runtime.Combat
     [DisallowMultipleComponent]
     public sealed class CombatantRegistry : MonoBehaviour
     {
+        [SerializeField, Range(1, MatchRules.MaximumFightersPerTeam)]
+        private int minimumHeroAssaultSlots = 4;
+
         private readonly List<TroopCombatant> _troops = new List<TroopCombatant>(48);
         private readonly List<HeroHealthAdapter> _heroes = new List<HeroHealthAdapter>(4);
         private readonly SubstitutionWard[] _substitutionWards =
@@ -24,6 +27,11 @@ namespace BasketWar.Runtime.Combat
         public IReadOnlyList<HeroHealthAdapter> Heroes
         {
             get { return _heroes; }
+        }
+
+        public int MinimumHeroAssaultSlots
+        {
+            get { return minimumHeroAssaultSlots; }
         }
 
         public event Action<TroopCombatant> TroopRegistered;
@@ -79,6 +87,7 @@ namespace BasketWar.Runtime.Combat
             float maximumDistanceSquared = acquisitionRange * acquisitionRange;
             TroopCombatant bestTroop = null;
             float bestTroopScore = float.MaxValue;
+            bool hostileTroopExists = false;
 
             for (int index = 0; index < _troops.Count; index++)
             {
@@ -88,6 +97,7 @@ namespace BasketWar.Runtime.Combat
                     continue;
                 }
 
+                hostileTroopExists = true;
                 float distanceSquared =
                     (candidate.TargetTransform.position - seeker.TargetTransform.position).sqrMagnitude;
                 if (distanceSquared > maximumDistanceSquared)
@@ -107,6 +117,11 @@ namespace BasketWar.Runtime.Combat
             if (bestTroop != null)
             {
                 return bestTroop;
+            }
+
+            if (hostileTroopExists || !HasHeroAssaultForce(seeker.Team))
+            {
+                return null;
             }
 
             HeroHealthAdapter bestHero = null;
@@ -129,6 +144,28 @@ namespace BasketWar.Runtime.Combat
             }
 
             return bestHero;
+        }
+
+        public int GetLivingFighterSlots(TeamId team)
+        {
+            int slots = 0;
+            for (int index = 0; index < _troops.Count; index++)
+            {
+                TroopCombatant troop = _troops[index];
+                if (troop == null || !troop.IsAlive || troop.Team != team)
+                {
+                    continue;
+                }
+
+                slots += troop.SlotCost;
+            }
+
+            return slots;
+        }
+
+        public bool HasHeroAssaultForce(TeamId team)
+        {
+            return GetLivingFighterSlots(team) >= minimumHeroAssaultSlots;
         }
 
         public IDamageable FindClosestHostile(Vector3 origin, TeamId team, float range)

@@ -181,6 +181,7 @@ The release position determines the value. Landing position, animation drift, or
 - There is no modal two-card draft.
 - Fighter cards are deployed from valid locations along the team's sideline.
 - Fighters join the shared team army, but only their summoner may spend a duplicate fighter card to upgrade the matching live unit or formation.
+- Fighters prioritize and must clear opposing fighters before targeting a hero. A bare hero becomes a valid troop target only when the attacking team controls at least four living fighter slots, preventing a single opening card from causing an immediate knockout.
 - A team may have at most 24 active summoned fighters. Cards that would exceed the cap remain in hand and show a clear reason they cannot be played.
 - A rally command can retarget the team's fighters without direct unit-by-unit control.
 - Team-wide wildcards use a short shared activation lockout in 2v2 so teammates cannot create an unreadable unanswerable chain.

@@ -24,10 +24,11 @@ namespace BasketWar.Runtime.AI
 
         [Header("Decision tuning")]
         [SerializeField, Min(0.1f)] private float decisionInterval = 0.75f;
-        [SerializeField, Min(0.5f)] private float shotInterval = 3.5f;
+        [SerializeField, Min(0.5f)] private float shotInterval = 4.5f;
         [SerializeField, Min(0.25f)] private float purchaseInterval = 1.5f;
         [SerializeField, Min(0.25f)] private float fightInterval = 1.1f;
-        [SerializeField, Range(0f, 1f)] private float timingSkill = 0.72f;
+        [SerializeField, Min(0f)] private float openingDecisionDelay = 1.5f;
+        [SerializeField, Range(0f, 1f)] private float timingSkill = 0.68f;
         [SerializeField, Range(0f, 1f)] private float aggression = 0.42f;
         [SerializeField] private uint randomSeed = 0xBA5CE7u;
         [SerializeField] private bool authoritative = true;
@@ -69,6 +70,7 @@ namespace BasketWar.Runtime.AI
             shotInterval = Mathf.Max(0.5f, shotInterval);
             purchaseInterval = Mathf.Max(0.25f, purchaseInterval);
             fightInterval = Mathf.Max(0.25f, fightInterval);
+            openingDecisionDelay = Mathf.Max(0f, openingDecisionDelay);
         }
 
         private void Update()
@@ -105,6 +107,11 @@ namespace BasketWar.Runtime.AI
             _hand = hand;
             _recruit = recruit;
             _random = new DeterministicRandom(randomSeed);
+            float openingAt = Time.time + openingDecisionDelay;
+            _nextDecisionAt = openingAt;
+            _nextShotAt = openingAt;
+            _nextPurchaseAt = openingAt;
+            _nextFightAt = openingAt;
         }
 
         public void SetPreferredEnemyHero(HeroHealthAdapter target)

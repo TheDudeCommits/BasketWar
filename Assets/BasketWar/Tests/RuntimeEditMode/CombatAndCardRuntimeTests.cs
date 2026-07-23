@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using BasketWar.Core;
 using BasketWar.Gameplay;
@@ -86,6 +87,78 @@ namespace BasketWar.Tests.RuntimeEditMode
         }
 
         [Test]
+        public void Troops_ClearEnemyArmyAndReachAssaultStrengthBeforeTargetingHero()
+        {
+            List<GameObject> objects = new List<GameObject>();
+            try
+            {
+                GameObject registryObject = new GameObject("Registry");
+                objects.Add(registryObject);
+                CombatantRegistry registry = registryObject.AddComponent<CombatantRegistry>();
+
+                GameObject heroObject = new GameObject("RedHero");
+                objects.Add(heroObject);
+                heroObject.transform.position = Vector3.right * 2f;
+                HeroHealthAdapter hero = heroObject.AddComponent<HeroHealthAdapter>();
+                hero.Initialize(new HeroState(TeamId.Red, 0));
+                registry.RegisterHero(hero);
+
+                Assert.That(
+                    FighterCatalogDefaults.TryGet(
+                        FighterCatalogDefaults.HardwoodVanguard,
+                        out FighterArchetypeDefinition definition),
+                    Is.True);
+
+                TroopCombatant seeker = null;
+                for (int index = 0; index < registry.MinimumHeroAssaultSlots - 1; index++)
+                {
+                    seeker = CreateTroop(
+                        objects,
+                        registry,
+                        definition,
+                        TeamId.Blue,
+                        index + 1,
+                        Vector3.zero);
+                }
+
+                Assert.That(registry.FindClosestHostile(seeker, 20f), Is.Null);
+
+                CreateTroop(
+                    objects,
+                    registry,
+                    definition,
+                    TeamId.Blue,
+                    registry.MinimumHeroAssaultSlots,
+                    Vector3.zero);
+                Assert.That(registry.FindClosestHostile(seeker, 20f), Is.SameAs(hero));
+
+                TroopCombatant distantRedTroop = CreateTroop(
+                    objects,
+                    registry,
+                    definition,
+                    TeamId.Red,
+                    100,
+                    Vector3.right * 50f);
+                Assert.That(
+                    registry.FindClosestHostile(seeker, 20f),
+                    Is.Null,
+                    "A living opposing troop must protect its hero even while outside acquisition range.");
+
+                distantRedTroop.transform.position = Vector3.right * 3f;
+                Assert.That(
+                    registry.FindClosestHostile(seeker, 20f),
+                    Is.SameAs(distantRedTroop));
+            }
+            finally
+            {
+                for (int index = objects.Count - 1; index >= 0; index--)
+                {
+                    Object.DestroyImmediate(objects[index]);
+                }
+            }
+        }
+
+        [Test]
         public void CombatStatuses_CombineSlowAndHasteWithoutStackingPastCap()
         {
             GameObject gameObject = new GameObject("StatusTest");
@@ -106,6 +179,33 @@ namespace BasketWar.Tests.RuntimeEditMode
             {
                 Object.DestroyImmediate(gameObject);
             }
+        }
+
+        private static TroopCombatant CreateTroop(
+            ICollection<GameObject> objects,
+            CombatantRegistry registry,
+            FighterArchetypeDefinition definition,
+            TeamId team,
+            int squadId,
+            Vector3 position)
+        {
+            GameObject troopObject = new GameObject(team + "Troop" + squadId);
+            objects.Add(troopObject);
+            troopObject.transform.position = position;
+            TroopCombatant troop = troopObject.AddComponent<TroopCombatant>();
+            troop.Initialize(
+                definition,
+                team,
+                0,
+                squadId,
+                LaneId.Center,
+                1,
+                1,
+                Vector3.zero,
+                position,
+                registry,
+                false);
+            return troop;
         }
     }
 }
