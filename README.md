@@ -27,7 +27,7 @@ and multi-client balance are not release-ready yet.
 ## Play on macOS
 
 Download `BasketWar-macOS-universal.zip` from the
-[latest GitHub Release](https://github.com/AmirTheDude69/BasketWar/releases/latest),
+[latest GitHub Release](https://github.com/TheDudeCommits/BasketWar/releases/latest),
 unzip it, and open `BasketWar.app`.
 
 The build supports Apple Silicon (`arm64`) and Intel (`x86_64`) Macs. It is
