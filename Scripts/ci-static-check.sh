@@ -25,6 +25,8 @@ required_files=(
   "Assets/BasketWar/Tests/BuildEditMode/BasketWar.Tests.Build.EditMode.asmdef"
   "Assets/BasketWar/Tests/BuildEditMode/ReleaseProcessSecurityTests.cs"
   ".github/dependabot.yml"
+  ".github/workflows/release.yml"
+  ".github/workflows/validate.yml"
   "Scripts/resolve-unity.sh"
   "Scripts/validate-unity.sh"
   "Scripts/build-macos.sh"
@@ -50,7 +52,7 @@ if ! grep -q 'com.amirthedude69.basketwar' \
 fi
 
 release_pipeline="Assets/BasketWar/Scripts/Build/Editor/BasketWarReleasePipeline.cs"
-workflow=".github/workflows/validate.yml"
+release_workflow=".github/workflows/release.yml"
 
 if grep -Eq '\bArguments[[:space:]]*=' "${release_pipeline}"; then
   echo "Release subprocesses must use ProcessStartInfo.ArgumentList, not a joined Arguments string." >&2
@@ -64,18 +66,25 @@ if ! grep -q 'startInfo.ArgumentList.Add(argument)' "${release_pipeline}" ||
 fi
 
 if grep -Eq 'uses:[[:space:]]+game-ci/(unity-test-runner|unity-builder)@v4([[:space:]#]|$)' \
-  "${workflow}"; then
+  "${release_workflow}"; then
   echo "GameCI actions must be pinned to immutable full commit SHAs." >&2
   exit 1
 fi
 
 for action in unity-test-runner unity-builder; do
   if ! grep -Eq "uses:[[:space:]]+game-ci/${action}@[0-9a-f]{40}([[:space:]#]|$)" \
-    "${workflow}"; then
+    "${release_workflow}"; then
     echo "game-ci/${action} is not pinned to a full commit SHA." >&2
     exit 1
   fi
 done
+
+while IFS= read -r action_reference; do
+  if [[ ! "${action_reference}" =~ uses:[[:space:]]+[^[:space:]@]+@[0-9a-f]{40}([[:space:]]|#|$) ]]; then
+    echo "Every remote action must be pinned to a full commit SHA: ${action_reference}" >&2
+    exit 1
+  fi
+done < <(grep -Eh '^[[:space:]]*uses:[[:space:]]+' .github/workflows/*.yml)
 
 bash -n Scripts/resolve-unity.sh
 bash -n Scripts/validate-unity.sh
