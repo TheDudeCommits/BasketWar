@@ -99,5 +99,37 @@ namespace BasketWar.Tests.Build.EditMode
                 new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath },
                 startInfo.ArgumentList.ToArray());
         }
+
+        [Test]
+        public void PackageVerificationDirectory_UsesTrustedRootAndCanBeDeleted()
+        {
+            string verificationRoot =
+                BasketWarReleasePipeline.CreatePackageVerificationDirectory();
+
+            try
+            {
+                Assert.That(
+                    verificationRoot,
+                    Does.StartWith("/private/tmp/BasketWar-PackageVerify-"));
+                Assert.That(Directory.Exists(verificationRoot), Is.True);
+            }
+            finally
+            {
+                BasketWarReleasePipeline.DeletePackageVerificationDirectory(
+                    verificationRoot);
+            }
+
+            Assert.That(Directory.Exists(verificationRoot), Is.False);
+        }
+
+        [TestCase("/private/tmp")]
+        [TestCase("/private/tmp/BasketWar-PackageVerify-not-a-guid")]
+        [TestCase("/private/tmp/BasketWar-PackageVerify-0123456789abcdef0123456789abcdef/child")]
+        [TestCase("/tmp/BasketWar-PackageVerify-0123456789abcdef0123456789abcdef")]
+        public void DeletePackageVerificationDirectory_RejectsUntrustedPaths(string path)
+        {
+            Assert.Throws<InvalidOperationException>(
+                () => BasketWarReleasePipeline.DeletePackageVerificationDirectory(path));
+        }
     }
 }

@@ -36,6 +36,8 @@ namespace BasketWar.Build.Editor
         private const string GitShaArgument = "-basketWarGitSha";
         private const string BuildRootEnvironmentVariable = "BASKETWAR_BUILD_ROOT";
         private const string DevelopmentEnvironmentVariable = "BASKETWAR_DEVELOPMENT_BUILD";
+        private const string PackageVerificationTempRoot = "/private/tmp";
+        private const string PackageVerificationDirectoryPrefix = "BasketWar-PackageVerify-";
 
         private static readonly string[] RequiredScenePaths =
         {
@@ -452,6 +454,58 @@ namespace BasketWar.Build.Editor
             }
         }
 
+        internal static string CreatePackageVerificationDirectory()
+        {
+            if (!Directory.Exists(PackageVerificationTempRoot))
+            {
+                throw new DirectoryNotFoundException(
+                    $"Trusted package-verification root does not exist: " +
+                    $"'{PackageVerificationTempRoot}'.");
+            }
+
+            string verificationRoot = Path.Combine(
+                PackageVerificationTempRoot,
+                PackageVerificationDirectoryPrefix + Guid.NewGuid().ToString("N"));
+            ValidatePackageVerificationDirectory(verificationRoot);
+            Directory.CreateDirectory(verificationRoot);
+            return verificationRoot;
+        }
+
+        internal static void DeletePackageVerificationDirectory(string verificationRoot)
+        {
+            ValidatePackageVerificationDirectory(verificationRoot);
+            if (Directory.Exists(verificationRoot))
+            {
+                Directory.Delete(verificationRoot, true);
+            }
+        }
+
+        private static void ValidatePackageVerificationDirectory(string verificationRoot)
+        {
+            if (string.IsNullOrWhiteSpace(verificationRoot))
+            {
+                throw new ArgumentException(
+                    "Package-verification directory is required.",
+                    nameof(verificationRoot));
+            }
+
+            EnsurePathIsChildOf(PackageVerificationTempRoot, verificationRoot);
+            string directoryName = Path.GetFileName(
+                Path.GetFullPath(verificationRoot).TrimEnd(Path.DirectorySeparatorChar));
+            if (!directoryName.StartsWith(
+                    PackageVerificationDirectoryPrefix,
+                    StringComparison.Ordinal) ||
+                directoryName.Length != PackageVerificationDirectoryPrefix.Length + 32 ||
+                directoryName
+                    .Substring(PackageVerificationDirectoryPrefix.Length)
+                    .Any(character => !Uri.IsHexDigit(character)))
+            {
+                throw new InvalidOperationException(
+                    $"Refusing to use untrusted package-verification directory " +
+                    $"'{verificationRoot}'.");
+            }
+        }
+
         private static ArchitectureRecord[] VerifyUniversalMachOBinaries(
             string appPath,
             string reportPath)
@@ -591,12 +645,10 @@ namespace BasketWar.Build.Editor
                     "/usr/bin/xattr, and /usr/bin/codesign.");
             }
 
-            string verificationRoot = Path.Combine(
-                Path.GetTempPath(),
-                "BasketWar-PackageVerify-" + Guid.NewGuid().ToString("N"));
+            string verificationRoot = CreatePackageVerificationDirectory();
             string extractedAppPath =
                 Path.Combine(verificationRoot, ProductName + ".app");
-            Directory.CreateDirectory(verificationRoot);
+            EnsurePathIsChildOf(verificationRoot, extractedAppPath);
 
             try
             {
@@ -643,10 +695,7 @@ namespace BasketWar.Build.Editor
             }
             finally
             {
-                if (Directory.Exists(verificationRoot))
-                {
-                    Directory.Delete(verificationRoot, true);
-                }
+                DeletePackageVerificationDirectory(verificationRoot);
             }
         }
 
