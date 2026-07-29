@@ -17,11 +17,11 @@ namespace BasketWar.Tests.Build.EditMode
 
             var startInfo = BasketWarReleasePipeline.CreateProcessStartInfo(
                 BasketWarReleasePipeline.ProcessTool.File,
-                new[] { "-b", pathWithShellSyntax },
-                workingDirectory);
+                new[] { "-b", pathWithShellSyntax });
 
             Assert.That(startInfo.FileName, Is.EqualTo("/usr/bin/file"));
             Assert.That(startInfo.UseShellExecute, Is.False);
+            Assert.That(startInfo.WorkingDirectory, Is.EqualTo("/"));
             Assert.That(startInfo.Arguments, Is.Empty);
             CollectionAssert.AreEqual(
                 new[] { "-b", pathWithShellSyntax },
@@ -37,20 +37,18 @@ namespace BasketWar.Tests.Build.EditMode
             Assert.Throws<ArgumentException>(
                 () => BasketWarReleasePipeline.CreateProcessStartInfo(
                     BasketWarReleasePipeline.ProcessTool.File,
-                    new[] { "-b", maliciousPath },
-                    Path.GetTempPath()));
+                    new[] { "-b", maliciousPath }));
         }
 
         [Test]
-        public void CreateProcessStartInfo_RejectsControlCharactersInWorkingDirectory()
+        public void CreateProcessStartInfo_RejectsControlCharactersInGitRepositoryPath()
         {
-            string maliciousWorkingDirectory = Path.GetTempPath() + "\n--help";
+            string maliciousRepositoryPath = Path.GetTempPath() + "\n--help";
 
             Assert.Throws<ArgumentException>(
                 () => BasketWarReleasePipeline.CreateProcessStartInfo(
-                    BasketWarReleasePipeline.ProcessTool.File,
-                    new[] { "-b", Path.Combine(Path.GetTempPath(), "BasketWar.app") },
-                    maliciousWorkingDirectory));
+                    BasketWarReleasePipeline.ProcessTool.Git,
+                    new[] { "-C", maliciousRepositoryPath, "rev-parse", "HEAD" }));
         }
 
         [Test]
@@ -59,8 +57,7 @@ namespace BasketWar.Tests.Build.EditMode
             Assert.Throws<ArgumentException>(
                 () => BasketWarReleasePipeline.CreateProcessStartInfo(
                     BasketWarReleasePipeline.ProcessTool.File,
-                    new[] { "--help", Path.Combine(Path.GetTempPath(), "BasketWar.app") },
-                    Path.GetTempPath()));
+                    new[] { "--help", Path.Combine(Path.GetTempPath(), "BasketWar.app") }));
         }
 
         [Test]
@@ -69,8 +66,7 @@ namespace BasketWar.Tests.Build.EditMode
             Assert.Throws<ArgumentException>(
                 () => BasketWarReleasePipeline.CreateProcessStartInfo(
                     BasketWarReleasePipeline.ProcessTool.Lipo,
-                    new[] { "-archs", "relative/BasketWar" },
-                    Path.GetTempPath()));
+                    new[] { "-archs", "relative/BasketWar" }));
         }
 
         [Test]
@@ -79,8 +75,7 @@ namespace BasketWar.Tests.Build.EditMode
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => BasketWarReleasePipeline.CreateProcessStartInfo(
                     (BasketWarReleasePipeline.ProcessTool)int.MaxValue,
-                    Array.Empty<string>(),
-                    Path.GetTempPath()));
+                    Array.Empty<string>()));
         }
 
         [Test]
@@ -92,8 +87,7 @@ namespace BasketWar.Tests.Build.EditMode
 
             var startInfo = BasketWarReleasePipeline.CreateProcessStartInfo(
                 BasketWarReleasePipeline.ProcessTool.Ditto,
-                new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath },
-                root);
+                new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath });
 
             CollectionAssert.AreEqual(
                 new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath },

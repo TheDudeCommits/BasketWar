@@ -36,6 +36,7 @@ namespace BasketWar.Build.Editor
         private const string GitShaArgument = "-basketWarGitSha";
         private const string BuildRootEnvironmentVariable = "BASKETWAR_BUILD_ROOT";
         private const string DevelopmentEnvironmentVariable = "BASKETWAR_DEVELOPMENT_BUILD";
+        private const string ProcessWorkingDirectory = "/";
         private const string PackageVerificationTempRoot = "/private/tmp";
         private const string PackageVerificationDirectoryPrefix = "BasketWar-PackageVerify-";
 
@@ -529,8 +530,7 @@ namespace BasketWar.Build.Editor
             {
                 ProcessResult fileResult = RunProcess(
                     ProcessTool.File,
-                    new[] { "-b", candidate },
-                    appPath);
+                    new[] { "-b", candidate });
                 if (fileResult.ExitCode != 0)
                 {
                     throw CreateProcessException(ProcessTool.File, fileResult);
@@ -545,8 +545,7 @@ namespace BasketWar.Build.Editor
 
                 ProcessResult lipoResult = RunProcess(
                     ProcessTool.Lipo,
-                    new[] { "-archs", candidate },
-                    appPath);
+                    new[] { "-archs", candidate });
                 if (lipoResult.ExitCode != 0)
                 {
                     throw CreateProcessException(ProcessTool.Lipo, lipoResult);
@@ -617,7 +616,6 @@ namespace BasketWar.Build.Editor
             ProcessResult result = RunProcess(
                 ProcessTool.Ditto,
                 new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath },
-                Path.GetDirectoryName(appPath),
                 600000);
             if (result.ExitCode != 0)
             {
@@ -655,7 +653,6 @@ namespace BasketWar.Build.Editor
                 ProcessResult extractResult = RunProcess(
                     ProcessTool.Ditto,
                     new[] { "-x", "-k", zipPath, verificationRoot },
-                    verificationRoot,
                     600000);
                 if (extractResult.ExitCode != 0)
                 {
@@ -670,8 +667,7 @@ namespace BasketWar.Build.Editor
 
                 ProcessResult cleanResult = RunProcess(
                     ProcessTool.Xattr,
-                    new[] { "-cr", extractedAppPath },
-                    verificationRoot);
+                    new[] { "-cr", extractedAppPath });
                 if (cleanResult.ExitCode != 0)
                 {
                     throw CreateProcessException(ProcessTool.Xattr, cleanResult);
@@ -686,8 +682,7 @@ namespace BasketWar.Build.Editor
                         "--strict",
                         "--verbose=2",
                         extractedAppPath
-                    },
-                    verificationRoot);
+                    });
                 if (signatureResult.ExitCode != 0)
                 {
                     throw CreateProcessException(ProcessTool.CodeSign, signatureResult);
@@ -702,11 +697,10 @@ namespace BasketWar.Build.Editor
         private static ProcessResult RunProcess(
             ProcessTool tool,
             IEnumerable<string> arguments,
-            string workingDirectory,
             int timeoutMilliseconds = 120000)
         {
             ProcessStartInfo startInfo =
-                CreateProcessStartInfo(tool, arguments, workingDirectory);
+                CreateProcessStartInfo(tool, arguments);
 
             using (var process = new Process { StartInfo = startInfo })
             {
@@ -738,8 +732,7 @@ namespace BasketWar.Build.Editor
 
         internal static ProcessStartInfo CreateProcessStartInfo(
             ProcessTool tool,
-            IEnumerable<string> arguments,
-            string workingDirectory)
+            IEnumerable<string> arguments)
         {
             if (arguments == null)
             {
@@ -748,18 +741,11 @@ namespace BasketWar.Build.Editor
 
             string[] argumentList = arguments.ToArray();
             ValidateProcessInvocation(tool, argumentList);
-            string resolvedWorkingDirectory =
-                ValidateAbsolutePath(workingDirectory, "working directory");
-            if (!Directory.Exists(resolvedWorkingDirectory))
-            {
-                throw new DirectoryNotFoundException(
-                    $"Process working directory does not exist: '{resolvedWorkingDirectory}'.");
-            }
 
             var startInfo = new ProcessStartInfo
             {
                 FileName = GetExecutablePath(tool),
-                WorkingDirectory = resolvedWorkingDirectory,
+                WorkingDirectory = ProcessWorkingDirectory,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -877,19 +863,23 @@ namespace BasketWar.Build.Editor
         private static void ValidateGitArguments(IReadOnlyList<string> arguments)
         {
             bool isHeadLookup =
-                arguments.Count == 2 &&
-                string.Equals(arguments[0], "rev-parse", StringComparison.Ordinal) &&
-                string.Equals(arguments[1], "HEAD", StringComparison.Ordinal);
+                arguments.Count == 4 &&
+                string.Equals(arguments[0], "-C", StringComparison.Ordinal) &&
+                string.Equals(arguments[2], "rev-parse", StringComparison.Ordinal) &&
+                string.Equals(arguments[3], "HEAD", StringComparison.Ordinal);
             bool isDirtyCheck =
-                arguments.Count == 2 &&
-                string.Equals(arguments[0], "status", StringComparison.Ordinal) &&
-                string.Equals(arguments[1], "--porcelain", StringComparison.Ordinal);
+                arguments.Count == 4 &&
+                string.Equals(arguments[0], "-C", StringComparison.Ordinal) &&
+                string.Equals(arguments[2], "status", StringComparison.Ordinal) &&
+                string.Equals(arguments[3], "--porcelain", StringComparison.Ordinal);
             if (!isHeadLookup && !isDirtyCheck)
             {
                 throw new ArgumentException(
                     "The git invocation does not match an approved release operation.",
                     nameof(arguments));
             }
+
+            RequireAbsolutePathArgument(arguments, 1, ProcessTool.Git);
         }
 
         private static void RequireArgumentCount(
@@ -997,8 +987,7 @@ namespace BasketWar.Build.Editor
 
             ProcessResult result = RunProcess(
                 ProcessTool.Git,
-                new[] { "rev-parse", "HEAD" },
-                projectRoot);
+                new[] { "-C", projectRoot, "rev-parse", "HEAD" });
             return result.ExitCode == 0 && !string.IsNullOrWhiteSpace(result.StandardOutput)
                 ? result.StandardOutput.Trim()
                 : "uncommitted";
@@ -1008,8 +997,7 @@ namespace BasketWar.Build.Editor
         {
             ProcessResult result = RunProcess(
                 ProcessTool.Git,
-                new[] { "status", "--porcelain" },
-                projectRoot);
+                new[] { "-C", projectRoot, "status", "--porcelain" });
             return result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.StandardOutput);
         }
 
