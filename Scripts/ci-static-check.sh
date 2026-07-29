@@ -20,7 +20,11 @@ done < <(find Packages Assets -type f \( -name '*.json' -o -name '*.asmdef' \) -
 required_files=(
   "Assets/BasketWar/Scripts/Editor/BasketWarSceneGenerator.cs"
   "Assets/BasketWar/Scripts/Build/Editor/BasketWar.Build.Editor.asmdef"
+  "Assets/BasketWar/Scripts/Build/Editor/AssemblyInfo.cs"
   "Assets/BasketWar/Scripts/Build/Editor/BasketWarReleasePipeline.cs"
+  "Assets/BasketWar/Tests/BuildEditMode/BasketWar.Tests.Build.EditMode.asmdef"
+  "Assets/BasketWar/Tests/BuildEditMode/ReleaseProcessSecurityTests.cs"
+  ".github/dependabot.yml"
   "Scripts/resolve-unity.sh"
   "Scripts/validate-unity.sh"
   "Scripts/build-macos.sh"
@@ -44,6 +48,34 @@ if ! grep -q 'com.amirthedude69.basketwar' \
   echo "The expected release bundle identifier is missing." >&2
   exit 1
 fi
+
+release_pipeline="Assets/BasketWar/Scripts/Build/Editor/BasketWarReleasePipeline.cs"
+workflow=".github/workflows/validate.yml"
+
+if grep -Eq '\bArguments[[:space:]]*=' "${release_pipeline}"; then
+  echo "Release subprocesses must use ProcessStartInfo.ArgumentList, not a joined Arguments string." >&2
+  exit 1
+fi
+
+if ! grep -q 'startInfo.ArgumentList.Add(argument)' "${release_pipeline}" ||
+   ! grep -q 'UseShellExecute = false' "${release_pipeline}"; then
+  echo "The structured, shell-free release subprocess boundary is missing." >&2
+  exit 1
+fi
+
+if grep -Eq 'uses:[[:space:]]+game-ci/(unity-test-runner|unity-builder)@v4([[:space:]#]|$)' \
+  "${workflow}"; then
+  echo "GameCI actions must be pinned to immutable full commit SHAs." >&2
+  exit 1
+fi
+
+for action in unity-test-runner unity-builder; do
+  if ! grep -Eq "uses:[[:space:]]+game-ci/${action}@[0-9a-f]{40}([[:space:]#]|$)" \
+    "${workflow}"; then
+    echo "game-ci/${action} is not pinned to a full commit SHA." >&2
+    exit 1
+  fi
+done
 
 bash -n Scripts/resolve-unity.sh
 bash -n Scripts/validate-unity.sh

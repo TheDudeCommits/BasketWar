@@ -91,6 +91,16 @@ namespace BasketWar.Build.Editor
             public string StandardError { get; }
         }
 
+        internal enum ProcessTool
+        {
+            File,
+            Lipo,
+            Ditto,
+            Xattr,
+            CodeSign,
+            Git
+        }
+
         [MenuItem("BasketWar/Build/Validate Release Inputs")]
         public static void ValidateReleaseInputs()
         {
@@ -321,6 +331,7 @@ namespace BasketWar.Build.Editor
                 configured = DefaultArtifactRoot;
             }
 
+            EnsureNoControlCharacters(configured, "artifact root");
             string resolved = Path.IsPathRooted(configured)
                 ? Path.GetFullPath(configured)
                 : Path.GetFullPath(Path.Combine(projectRoot, configured));
@@ -350,6 +361,7 @@ namespace BasketWar.Build.Editor
                 return false;
             }
 
+            EnsureNoControlCharacters(configured, "development-build option");
             switch (configured.Trim().ToLowerInvariant())
             {
                 case "1":
@@ -444,8 +456,8 @@ namespace BasketWar.Build.Editor
             string appPath,
             string reportPath)
         {
-            const string fileTool = "/usr/bin/file";
-            const string lipoTool = "/usr/bin/lipo";
+            string fileTool = GetExecutablePath(ProcessTool.File);
+            string lipoTool = GetExecutablePath(ProcessTool.Lipo);
             if (!File.Exists(fileTool) || !File.Exists(lipoTool))
             {
                 throw new FileNotFoundException(
@@ -462,12 +474,12 @@ namespace BasketWar.Build.Editor
             foreach (string candidate in candidates)
             {
                 ProcessResult fileResult = RunProcess(
-                    fileTool,
+                    ProcessTool.File,
                     new[] { "-b", candidate },
                     appPath);
                 if (fileResult.ExitCode != 0)
                 {
-                    throw CreateProcessException(fileTool, fileResult);
+                    throw CreateProcessException(ProcessTool.File, fileResult);
                 }
 
                 if (fileResult.StandardOutput.IndexOf(
@@ -478,12 +490,12 @@ namespace BasketWar.Build.Editor
                 }
 
                 ProcessResult lipoResult = RunProcess(
-                    lipoTool,
+                    ProcessTool.Lipo,
                     new[] { "-archs", candidate },
                     appPath);
                 if (lipoResult.ExitCode != 0)
                 {
-                    throw CreateProcessException(lipoTool, lipoResult);
+                    throw CreateProcessException(ProcessTool.Lipo, lipoResult);
                 }
 
                 string[] architectures = lipoResult.StandardOutput
@@ -541,7 +553,7 @@ namespace BasketWar.Build.Editor
 
         private static void CreatePermissionPreservingZip(string appPath, string zipPath)
         {
-            const string dittoTool = "/usr/bin/ditto";
+            string dittoTool = GetExecutablePath(ProcessTool.Ditto);
             if (!File.Exists(dittoTool))
             {
                 throw new FileNotFoundException(
@@ -549,13 +561,13 @@ namespace BasketWar.Build.Editor
             }
 
             ProcessResult result = RunProcess(
-                dittoTool,
+                ProcessTool.Ditto,
                 new[] { "-c", "-k", "--norsrc", "--keepParent", appPath, zipPath },
                 Path.GetDirectoryName(appPath),
                 600000);
             if (result.ExitCode != 0)
             {
-                throw CreateProcessException(dittoTool, result);
+                throw CreateProcessException(ProcessTool.Ditto, result);
             }
 
             if (!File.Exists(zipPath) || new FileInfo(zipPath).Length == 0)
@@ -567,9 +579,9 @@ namespace BasketWar.Build.Editor
 
         private static void VerifyPackagedAppSignature(string zipPath)
         {
-            const string dittoTool = "/usr/bin/ditto";
-            const string xattrTool = "/usr/bin/xattr";
-            const string codesignTool = "/usr/bin/codesign";
+            string dittoTool = GetExecutablePath(ProcessTool.Ditto);
+            string xattrTool = GetExecutablePath(ProcessTool.Xattr);
+            string codesignTool = GetExecutablePath(ProcessTool.CodeSign);
             if (!File.Exists(dittoTool) ||
                 !File.Exists(xattrTool) ||
                 !File.Exists(codesignTool))
@@ -589,13 +601,13 @@ namespace BasketWar.Build.Editor
             try
             {
                 ProcessResult extractResult = RunProcess(
-                    dittoTool,
+                    ProcessTool.Ditto,
                     new[] { "-x", "-k", zipPath, verificationRoot },
                     verificationRoot,
                     600000);
                 if (extractResult.ExitCode != 0)
                 {
-                    throw CreateProcessException(dittoTool, extractResult);
+                    throw CreateProcessException(ProcessTool.Ditto, extractResult);
                 }
 
                 if (!Directory.Exists(extractedAppPath))
@@ -605,16 +617,16 @@ namespace BasketWar.Build.Editor
                 }
 
                 ProcessResult cleanResult = RunProcess(
-                    xattrTool,
+                    ProcessTool.Xattr,
                     new[] { "-cr", extractedAppPath },
                     verificationRoot);
                 if (cleanResult.ExitCode != 0)
                 {
-                    throw CreateProcessException(xattrTool, cleanResult);
+                    throw CreateProcessException(ProcessTool.Xattr, cleanResult);
                 }
 
                 ProcessResult signatureResult = RunProcess(
-                    codesignTool,
+                    ProcessTool.CodeSign,
                     new[]
                     {
                         "--verify",
@@ -626,7 +638,7 @@ namespace BasketWar.Build.Editor
                     verificationRoot);
                 if (signatureResult.ExitCode != 0)
                 {
-                    throw CreateProcessException(codesignTool, signatureResult);
+                    throw CreateProcessException(ProcessTool.CodeSign, signatureResult);
                 }
             }
             finally
@@ -639,21 +651,13 @@ namespace BasketWar.Build.Editor
         }
 
         private static ProcessResult RunProcess(
-            string executable,
+            ProcessTool tool,
             IEnumerable<string> arguments,
             string workingDirectory,
             int timeoutMilliseconds = 120000)
         {
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = executable,
-                Arguments = string.Join(" ", arguments.Select(QuoteProcessArgument)),
-                WorkingDirectory = workingDirectory,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
+            ProcessStartInfo startInfo =
+                CreateProcessStartInfo(tool, arguments, workingDirectory);
 
             using (var process = new Process { StartInfo = startInfo })
             {
@@ -672,7 +676,7 @@ namespace BasketWar.Build.Editor
                     }
 
                     throw new TimeoutException(
-                        $"Process '{executable}' did not finish within " +
+                        $"Process '{startInfo.FileName}' did not finish within " +
                         $"{timeoutMilliseconds / 1000} seconds.");
                 }
 
@@ -683,25 +687,240 @@ namespace BasketWar.Build.Editor
             }
         }
 
-        private static string QuoteProcessArgument(string argument)
+        internal static ProcessStartInfo CreateProcessStartInfo(
+            ProcessTool tool,
+            IEnumerable<string> arguments,
+            string workingDirectory)
         {
-            if (string.IsNullOrEmpty(argument))
+            if (arguments == null)
             {
-                return "\"\"";
+                throw new ArgumentNullException(nameof(arguments));
             }
 
-            return "\"" + argument
-                .Replace("\\", "\\\\")
-                .Replace("\"", "\\\"") + "\"";
+            string[] argumentList = arguments.ToArray();
+            ValidateProcessInvocation(tool, argumentList);
+            string resolvedWorkingDirectory =
+                ValidateAbsolutePath(workingDirectory, "working directory");
+            if (!Directory.Exists(resolvedWorkingDirectory))
+            {
+                throw new DirectoryNotFoundException(
+                    $"Process working directory does not exist: '{resolvedWorkingDirectory}'.");
+            }
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = GetExecutablePath(tool),
+                WorkingDirectory = resolvedWorkingDirectory,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            foreach (string argument in argumentList)
+            {
+                startInfo.ArgumentList.Add(argument);
+            }
+
+            return startInfo;
+        }
+
+        internal static string GetExecutablePath(ProcessTool tool)
+        {
+            switch (tool)
+            {
+                case ProcessTool.File:
+                    return "/usr/bin/file";
+                case ProcessTool.Lipo:
+                    return "/usr/bin/lipo";
+                case ProcessTool.Ditto:
+                    return "/usr/bin/ditto";
+                case ProcessTool.Xattr:
+                    return "/usr/bin/xattr";
+                case ProcessTool.CodeSign:
+                    return "/usr/bin/codesign";
+                case ProcessTool.Git:
+                    return "/usr/bin/git";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(tool), tool, "Unsupported tool.");
+            }
+        }
+
+        private static void ValidateProcessInvocation(
+            ProcessTool tool,
+            IReadOnlyList<string> arguments)
+        {
+            for (int index = 0; index < arguments.Count; index++)
+            {
+                if (arguments[index] == null)
+                {
+                    throw new ArgumentException(
+                        $"Process argument {index} cannot be null.",
+                        nameof(arguments));
+                }
+
+                EnsureNoControlCharacters(arguments[index], $"process argument {index}");
+            }
+
+            switch (tool)
+            {
+                case ProcessTool.File:
+                    RequireArgumentCount(arguments, 2, tool);
+                    RequireExactArgument(arguments, 0, "-b", tool);
+                    RequireAbsolutePathArgument(arguments, 1, tool);
+                    break;
+                case ProcessTool.Lipo:
+                    RequireArgumentCount(arguments, 2, tool);
+                    RequireExactArgument(arguments, 0, "-archs", tool);
+                    RequireAbsolutePathArgument(arguments, 1, tool);
+                    break;
+                case ProcessTool.Ditto:
+                    ValidateDittoArguments(arguments);
+                    break;
+                case ProcessTool.Xattr:
+                    RequireArgumentCount(arguments, 2, tool);
+                    RequireExactArgument(arguments, 0, "-cr", tool);
+                    RequireAbsolutePathArgument(arguments, 1, tool);
+                    break;
+                case ProcessTool.CodeSign:
+                    RequireArgumentCount(arguments, 5, tool);
+                    RequireExactArgument(arguments, 0, "--verify", tool);
+                    RequireExactArgument(arguments, 1, "--deep", tool);
+                    RequireExactArgument(arguments, 2, "--strict", tool);
+                    RequireExactArgument(arguments, 3, "--verbose=2", tool);
+                    RequireAbsolutePathArgument(arguments, 4, tool);
+                    break;
+                case ProcessTool.Git:
+                    ValidateGitArguments(arguments);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(tool), tool, "Unsupported tool.");
+            }
+        }
+
+        private static void ValidateDittoArguments(IReadOnlyList<string> arguments)
+        {
+            if (arguments.Count == 6 &&
+                string.Equals(arguments[0], "-c", StringComparison.Ordinal) &&
+                string.Equals(arguments[1], "-k", StringComparison.Ordinal) &&
+                string.Equals(arguments[2], "--norsrc", StringComparison.Ordinal) &&
+                string.Equals(arguments[3], "--keepParent", StringComparison.Ordinal))
+            {
+                RequireAbsolutePathArgument(arguments, 4, ProcessTool.Ditto);
+                RequireAbsolutePathArgument(arguments, 5, ProcessTool.Ditto);
+                return;
+            }
+
+            if (arguments.Count == 4 &&
+                string.Equals(arguments[0], "-x", StringComparison.Ordinal) &&
+                string.Equals(arguments[1], "-k", StringComparison.Ordinal))
+            {
+                RequireAbsolutePathArgument(arguments, 2, ProcessTool.Ditto);
+                RequireAbsolutePathArgument(arguments, 3, ProcessTool.Ditto);
+                return;
+            }
+
+            throw new ArgumentException(
+                "The ditto invocation does not match an approved release operation.",
+                nameof(arguments));
+        }
+
+        private static void ValidateGitArguments(IReadOnlyList<string> arguments)
+        {
+            bool isHeadLookup =
+                arguments.Count == 2 &&
+                string.Equals(arguments[0], "rev-parse", StringComparison.Ordinal) &&
+                string.Equals(arguments[1], "HEAD", StringComparison.Ordinal);
+            bool isDirtyCheck =
+                arguments.Count == 2 &&
+                string.Equals(arguments[0], "status", StringComparison.Ordinal) &&
+                string.Equals(arguments[1], "--porcelain", StringComparison.Ordinal);
+            if (!isHeadLookup && !isDirtyCheck)
+            {
+                throw new ArgumentException(
+                    "The git invocation does not match an approved release operation.",
+                    nameof(arguments));
+            }
+        }
+
+        private static void RequireArgumentCount(
+            IReadOnlyList<string> arguments,
+            int expected,
+            ProcessTool tool)
+        {
+            if (arguments.Count != expected)
+            {
+                throw new ArgumentException(
+                    $"{tool} requires exactly {expected} arguments.",
+                    nameof(arguments));
+            }
+        }
+
+        private static void RequireExactArgument(
+            IReadOnlyList<string> arguments,
+            int index,
+            string expected,
+            ProcessTool tool)
+        {
+            if (!string.Equals(arguments[index], expected, StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    $"{tool} argument {index} is not an approved option.",
+                    nameof(arguments));
+            }
+        }
+
+        private static void RequireAbsolutePathArgument(
+            IReadOnlyList<string> arguments,
+            int index,
+            ProcessTool tool)
+        {
+            try
+            {
+                ValidateAbsolutePath(arguments[index], $"{tool} path argument {index}");
+            }
+            catch (ArgumentException exception)
+            {
+                throw new ArgumentException(
+                    $"{tool} argument {index} must be an absolute path.",
+                    nameof(arguments),
+                    exception);
+            }
+        }
+
+        private static string ValidateAbsolutePath(string path, string description)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                throw new ArgumentException($"{description} cannot be empty.", nameof(path));
+            }
+
+            EnsureNoControlCharacters(path, description);
+            if (!Path.IsPathRooted(path))
+            {
+                throw new ArgumentException($"{description} must be absolute.", nameof(path));
+            }
+
+            return Path.GetFullPath(path);
+        }
+
+        private static void EnsureNoControlCharacters(string value, string description)
+        {
+            if (value.Any(char.IsControl))
+            {
+                throw new ArgumentException(
+                    $"{description} cannot contain control characters.",
+                    nameof(value));
+            }
         }
 
         private static Exception CreateProcessException(
-            string executable,
+            ProcessTool tool,
             ProcessResult result)
         {
             return new InvalidOperationException(
-                $"Process '{executable}' exited with code {result.ExitCode}. " +
-                $"stdout: {result.StandardOutput} stderr: {result.StandardError}");
+                $"Process '{GetExecutablePath(tool)}' exited with code {result.ExitCode}. " +
+                "Child-process output was suppressed to avoid logging sensitive values.");
         }
 
         private static string ResolveGitSha(string projectRoot)
@@ -714,11 +933,21 @@ namespace BasketWar.Build.Editor
 
             if (!string.IsNullOrWhiteSpace(configured))
             {
-                return configured.Trim();
+                string normalized = configured.Trim();
+                EnsureNoControlCharacters(normalized, "git SHA");
+                if (normalized.Length < 7 ||
+                    normalized.Length > 64 ||
+                    normalized.Any(character => !Uri.IsHexDigit(character)))
+                {
+                    throw new ArgumentException(
+                        $"{GitShaArgument} must be a 7-to-64 character hexadecimal commit ID.");
+                }
+
+                return normalized;
             }
 
             ProcessResult result = RunProcess(
-                "/usr/bin/git",
+                ProcessTool.Git,
                 new[] { "rev-parse", "HEAD" },
                 projectRoot);
             return result.ExitCode == 0 && !string.IsNullOrWhiteSpace(result.StandardOutput)
@@ -729,7 +958,7 @@ namespace BasketWar.Build.Editor
         private static bool ResolveGitDirty(string projectRoot)
         {
             ProcessResult result = RunProcess(
-                "/usr/bin/git",
+                ProcessTool.Git,
                 new[] { "status", "--porcelain" },
                 projectRoot);
             return result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.StandardOutput);
